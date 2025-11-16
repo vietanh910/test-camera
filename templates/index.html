@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Camera trước demo</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <h1>Camera trước (front camera)</h1>
+    <div class="video-wrap">
+      <video id="video" playsinline autoplay muted></video>
+    </div>
+    <div class="controls">
+      <button id="switchBtn">Chuyển camera</button>
+      <p id="info"></p>
+    </div>
+  </main>
+
+<script>
+const video = document.getElementById('video');
+const info = document.getElementById('info');
+const switchBtn = document.getElementById('switchBtn');
+let currentFacing = 'user';
+let currentStream = null;
+
+async function startCamera(facing) {
+  stopCamera();
+  const constraints = {
+    audio: false,
+    video: { facingMode: { exact: facing } }
+  };
+
+  try {
+    currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+  } catch (err) {
+    try {
+      const relaxed = { audio: false, video: { facingMode: facing } };
+      currentStream = await navigator.mediaDevices.getUserMedia(relaxed);
+    } catch (err2) {
+      info.textContent = 'Không thể truy cập camera: ' + err2.message;
+      console.error(err2);
+      return;
+    }
+  }
+
+  video.srcObject = currentStream;
+  info.textContent = 'Đang dùng camera: ' + facing;
+}
+
+function stopCamera() {
+  if (currentStream) {
+    currentStream.getTracks().forEach(t => t.stop());
+    currentStream = null;
+  }
+}
+
+switchBtn.addEventListener('click', () => {
+  currentFacing = currentFacing === 'user' ? 'environment' : 'user';
+  startCamera(currentFacing);
+});
+
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  startCamera(currentFacing);
+} else {
+  info.textContent = 'Trình duyệt không hỗ trợ camera.';
+}
+
+window.addEventListener('beforeunload', stopCamera);
+</script>
+</body>
+</html>
