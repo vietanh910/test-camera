@@ -1,4 +1,5 @@
 from flask import Flask, render_template
+from vercel_wsgi import start_wsgi_server
 
 app = Flask(__name__, template_folder="../templates", static_folder="../static")
 
@@ -6,5 +7,5 @@ app = Flask(__name__, template_folder="../templates", static_folder="../static")
 def index():
     return render_template("index.html")
 
-def handler(request):
-    return app(request)
+# Vercel sẽ dùng biến này làm entrypoint
+app = start_wsgi_server(app)
